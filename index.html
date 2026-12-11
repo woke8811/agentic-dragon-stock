@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DragonAgent — Agentic Stock Research</title>
+<meta name="description" content="DragonAgent: an open agentic website where a network of stock research agents runs in your browser. Open Agentic Web Challenge.">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">🐉 <strong>DragonAgent</strong> <span class="tag">Open Agentic Web Challenge</span></div>
+  <p class="sub">A public agentic website: a network of stock research agents runs in your browser — no server, no account. Works with no key at all (offline demo mode) or with your own LLM key.</p>
+</header>
+
+<main>
+  <section class="card" id="market">
+    <h2>Sample market <span class="muted">— generated demo data, not real prices</span></h2>
+    <table id="stock-table">
+      <thead><tr><th>Symbol</th><th>Name</th><th>Sector</th><th>Price</th><th>Change</th><th>P/E</th><th>Yield</th><th>RSI</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="fine">Sample dataset of 12 stocks. Prices, changes and headlines are synthetic, for the demo only. Not investment advice.</p>
+  </section>
+
+  <section class="card" id="agent-panel">
+    <h2>Ask the agent network</h2>
+    <p class="muted">Front agent <code>dragon_front</code> delegates to three specialists:
+      <strong>screener</strong> (find stocks), <strong>explainer</strong> (why a stock moved),
+      <strong>watchlist</strong> (track &amp; flag movers). Every fact comes from the site's
+      registered actions — the agents never invent numbers.</p>
+
+    <div id="chat-log" aria-live="polite"></div>
+
+    <form id="chat-form">
+      <input id="chat-input" type="text" autocomplete="off"
+        placeholder="Ask e.g. “Show me today's top gainers” or “Why did TSLA fall?”">
+      <button type="submit">Ask</button>
+    </form>
+
+    <div class="samples">
+      <span>Try:</span>
+      <button data-q="Show me today's top gainers">Top gainers</button>
+      <button data-q="Why did TSLA fall?">Why did TSLA fall?</button>
+      <button data-q="Find dividend stocks with a P/E under 30">Dividend value</button>
+      <button data-q="What's on my watchlist?">My watchlist</button>
+      <button data-q="Add AMD to my watchlist">Add AMD</button>
+    </div>
+
+    <details id="settings">
+      <summary>⚙ AI model settings <span id="mode-badge" class="badge">Demo mode — no key needed</span></summary>
+      <p class="fine">Demo mode runs rule-based agents on the sample data — nothing leaves your browser.
+        To use a real LLM instead, paste an OpenAI-compatible API key. The key stays in this browser's
+        local storage, is sent only to the router you choose, and is never sent to peer sites.
+        You can delete it at any time.</p>
+      <label>Mode
+        <select id="set-mode">
+          <option value="demo">Demo mode (offline, no key)</option>
+          <option value="llm">Use my LLM key (BYOK)</option>
+        </select>
+      </label>
+      <label>Router base URL <input id="set-base" type="url" value="https://api.openai.com/v1"></label>
+      <label>Model <input id="set-model" type="text" value="gpt-4o-mini"></label>
+      <label>API key <input id="set-key" type="password" autocomplete="off" placeholder="sk-… (stored only in this browser)"></label>
+      <div class="row">
+        <button id="save-settings" type="button">Save and start</button>
+        <button id="delete-settings" type="button" class="secondary">Delete saved key</button>
+      </div>
+      <p id="settings-status" class="fine"></p>
+    </details>
+
+    <div class="row">
+      <button id="ask-news" type="button" class="secondary">📰 Ask Dragon News (peer network)</button>
+      <span class="fine">Loads the <code>dragon_news</code> peer network after your consent — a demo of site-to-site agent calls.</span>
+    </div>
+
+    <details id="trace-box" open>
+      <summary>Agent trace — what ran, in order (no secrets shown)</summary>
+      <div id="trace-log"></div>
+    </details>
+  </section>
+
+  <section class="card" id="spec">
+    <h2>How this site follows the Open Agentic Web spec (MVP 0.3)</h2>
+    <ul>
+      <li><code>agent-manifest.json</code> — public index of the <code>dragon_stock</code> and <code>dragon_news</code> networks, front agents, router metadata and peer policy.</li>
+      <li><code>dragon_stock.network.json</code> / <code>dragon_news.network.json</code> — resolved, data-only network definitions (Neuro SAN model): agents, instructions, JSON Schema inputs, tools.</li>
+      <li><code>runtime.js</code> — browser runtime: validates networks, runs the agent loop, dispatches registered site actions, bounds execution, owns write confirmations.</li>
+      <li><code>actions.json</code> + <code>site-actions.js</code> — the grounded capabilities agents may call (quotes, screening, explanations, watchlist).</li>
+      <li><code>links.json</code> — peer-network link map (<code>dragon_stock → dragon_news</code>). Peer contact always asks you first.</li>
+      <li>BYOK in the settings panel above; demo mode works with no key.</li>
+    </ul>
+    <p class="fine">Spec: <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md">Minimum Viable Specification for a Worldwide Agentic Web (MVP Profile 0.3)</a>.
+    Challenge: <a href="https://cognizant-agenticweb.devpost.com/">Open Agentic Web Challenge on Devpost</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <p>DragonAgent — built for the Open Agentic Web Challenge. Sample data only; not investment advice. Apache-2.0.</p>
+</footer>
+
+<div id="confirm-dialog" class="dialog hidden" role="dialog" aria-modal="true">
+  <div class="dialog-box">
+    <p id="confirm-message"></p>
+    <div class="row"><button id="confirm-yes">Yes, do it</button><button id="confirm-no" class="secondary">No, cancel</button></div>
+  </div>
+</div>
+
+<div id="consent-dialog" class="dialog hidden" role="dialog" aria-modal="true">
+  <div class="dialog-box">
+    <p id="consent-message"></p>
+    <div class="row"><button id="consent-yes">Allow</button><button id="consent-no" class="secondary">Decline</button></div>
+  </div>
+</div>
+
+<script src="./data.js"></script>
+<script src="./agents.js"></script>
+<script src="./site-actions.js"></script>
+<script src="./runtime.js"></script>
+<script src="./site.js"></script>
+</body>
+</html>
