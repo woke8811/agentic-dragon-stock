@@ -1,0 +1,1 @@
+{"manifest":"./agent-manifest.json","networks":["dragon_stock","dragon_news"],"note":"Optional discovery metadata (spec section 3.3). Not required for conformance.","site":"DragonAgent"}
